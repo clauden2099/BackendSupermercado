@@ -18,7 +18,7 @@ public class Producto {
     private Long id;
     private String nombre;
     private String categoria;
-    private String precio;
+    private Double precio;
     private int cantidad;
 
 }
