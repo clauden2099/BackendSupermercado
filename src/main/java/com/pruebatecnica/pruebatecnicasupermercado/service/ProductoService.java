@@ -5,8 +5,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.pruebatecnica.pruebatecnicasupermercado.Exception.NotFoundException;
 import com.pruebatecnica.pruebatecnicasupermercado.dto.ProductoDto;
 import com.pruebatecnica.pruebatecnicasupermercado.mapper.Mapper;
+import com.pruebatecnica.pruebatecnicasupermercado.model.Producto;
 import com.pruebatecnica.pruebatecnicasupermercado.repository.ProductoRepository;
 
 @Service
@@ -23,20 +25,32 @@ public class ProductoService implements IProductoService {
 
     @Override
     public ProductoDto crearProducto(ProductoDto dto) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'crearProductos'");
+        Producto producto = Producto.builder().nombre(dto.getNombre()).categoria(dto.getCategoria())
+                .precio(dto.getPrecio()).cantidad(dto.getCatidad()).build();
+        return Mapper.toDto(productoRepository.save(producto));
     }
 
     @Override
     public ProductoDto actualizarProducto(Long id, ProductoDto dto) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'actualizarProductos'");
+        // Vamos a buscar si exixte ese producto
+        Producto prod = productoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Producto no econtrado"));
+
+        prod.setNombre(dto.getNombre());
+        prod.setCategoria(dto.getCategoria());
+        prod.setCantidad(dto.getCatidad());
+        prod.setPrecio(dto.getPrecio());
+
+        return Mapper.toDto(productoRepository.save(prod));
+
     }
 
     @Override
     public void eliminarProducto(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'eliminarProductos'");
+        if (!productoRepository.existsById(id)) {
+            throw new NotFoundException("Producto no econtrado para la eliminación");
+        }
+        productoRepository.deleteById(id);
     }
 
 }
