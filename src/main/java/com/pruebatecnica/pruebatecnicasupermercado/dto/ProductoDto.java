@@ -16,5 +16,5 @@ public class ProductoDto {
     private String nombre;
     private String categoria;
     private Double precio;
-    private int catidad;
+    private int cantidad;
 }

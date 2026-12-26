@@ -31,9 +31,10 @@ public class Mapper {
             return null;
 
         var detalle = venta.getDetalleVentas().stream()
-                .map(t -> DetalleVentaDto.builder().id(t.getProducto().getId())
-                        .nombreProducto(t.getProducto().getNombre()).cantidadProducto(t.getProducto().getCantidad())
-                        .precio(t.getProducto().getPrecio())
+                .map(t -> DetalleVentaDto.builder().id(t.getId())
+                        .idProducto(t.getProducto().getId())
+                        .nombreProducto(t.getProducto().getNombre()).cantidadProducto(t.getCantidadProducto())
+                        .precio(t.getPrecio())
                         .subtotal(t.getProducto().getPrecio() * t.getCantidadProducto()).build())
                 .collect(Collectors.toList());
 

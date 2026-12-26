@@ -26,7 +26,7 @@ public class ProductoService implements IProductoService {
     @Override
     public ProductoDto crearProducto(ProductoDto dto) {
         Producto producto = Producto.builder().nombre(dto.getNombre()).categoria(dto.getCategoria())
-                .precio(dto.getPrecio()).cantidad(dto.getCatidad()).build();
+                .precio(dto.getPrecio()).cantidad(dto.getCantidad()).build();
         return Mapper.toDto(productoRepository.save(producto));
     }
 
@@ -38,7 +38,7 @@ public class ProductoService implements IProductoService {
 
         prod.setNombre(dto.getNombre());
         prod.setCategoria(dto.getCategoria());
-        prod.setCantidad(dto.getCatidad());
+        prod.setCantidad(dto.getCantidad());
         prod.setPrecio(dto.getPrecio());
 
         return Mapper.toDto(productoRepository.save(prod));

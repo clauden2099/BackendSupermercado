@@ -48,53 +48,66 @@ public class VentaService implements IVentaService {
     @Override
     public VentaDto crearVentas(VentaDto dto) {
 
-        // Validaciones
-        if (dto == null)
-            throw new RuntimeException("VentaDto es null");
-        if (dto.getIdSucursal() == null)
-            throw new RuntimeException("Debe indicar la sucursal");
-        if (dto.getDetalle() == null || dto.getDetalle().isEmpty())
-            throw new RuntimeException("Debe incluar al menos un producto");
-
-        // Buscar la sucursal
-        Sucursal sucursal = sucursalRepository.findById(dto.getIdSucursal()).orElseThrow(null);
-        if (sucursal == null) {
-            throw new NotFoundException("Sucursal no econtrada");
+        // 1. Validar los datos recibidos
+        if (dto == null) {
+            throw new IllegalArgumentException("VentaDto es null");
         }
 
-        // Crear la venta
+        if (dto.getIdSucursal() == null) {
+            throw new IllegalArgumentException("Debe indicar la sucursal");
+        }
+
+        if (dto.getDetalle() == null || dto.getDetalle().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Debe incluir al menos un producto");
+        }
+
+        // 2. Buscar la sucursal
+        Sucursal sucursal = sucursalRepository
+                .findById(dto.getIdSucursal())
+                .orElseThrow(() -> new NotFoundException("Sucursal no encontrada"));
+
+        // 3. Crear la venta
         Venta venta = new Venta();
+
         venta.setFecha(dto.getFecha());
         venta.setEstado(dto.getEstado());
         venta.setSucursal(sucursal);
         venta.setTotal(dto.getTotal());
 
-        // La lista de detalle
-        // --> Acá están los productos
+        // 4. Crear los detalles
         List<DetalleVenta> detalles = new ArrayList<>();
 
-        for (DetalleVentaDto detalleVentaDto : dto.getDetalle()) {
-            // Buscamos producto por id (tu deDto usa id como id producto)
-            Producto producto = productoRepository.findByNombre(detalleVentaDto.getNombreProducto()).orElse(null);
-            if (producto == null) {
-                throw new RuntimeException("Producto no econtrado: " + detalleVentaDto.getNombreProducto());
-            }
-            // Crear detalle
-            DetalleVenta detalleVenta = new DetalleVenta();
-            detalleVenta.setProducto(producto);
-            detalleVenta.setPrecio(detalleVentaDto.getPrecio());
-            detalleVenta.setCantidadProducto(detalleVentaDto.getCantidadProducto());
-            detalleVenta.setVenta(venta);
+        for (DetalleVentaDto detalleDto : dto.getDetalle()) {
 
-            detalles.add(detalleVenta);
+            // Buscar producto por ID
+            Producto producto = productoRepository
+                    .findById(detalleDto.getIdProducto())
+                    .orElseThrow(() -> new NotFoundException(
+                            "Producto no encontrado: " +
+                                    detalleDto.getIdProducto()));
+
+            // Crear detalle de venta
+            DetalleVenta detalle = new DetalleVenta();
+
+            detalle.setProducto(producto);
+            detalle.setPrecio(detalleDto.getPrecio());
+            detalle.setCantidadProducto(
+                    detalleDto.getCantidadProducto());
+
+            // Asociar el detalle con la venta
+            detalle.setVenta(venta);
+
+            detalles.add(detalle);
         }
 
-        // Seteamos la lista de detalle venta
+        // 5. Asociar los detalles
         venta.setDetalleVentas(detalles);
 
-        // Guardamos en la BD
-        // Mapeo de salid
-        return Mapper.toDto(ventaRepository.save(venta));
+        // 6. Guardar la venta
+        Venta ventaGuardada = ventaRepository.save(venta);
+
+        return Mapper.toDto(ventaGuardada);
     }
 
     @Override

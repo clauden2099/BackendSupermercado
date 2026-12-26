@@ -13,6 +13,8 @@ import lombok.Setter;
 @Builder
 public class DetalleVentaDto {
     private Long id;
+    // ID del producto que se está vendiendo
+    private Long idProducto;
     private String nombreProducto;
     private Integer cantidadProducto;
     private Double precio;
